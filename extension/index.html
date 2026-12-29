@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Cutting Tools PRO</title>
+<link rel="stylesheet" href="css/panel.css?v=20261229-2" />
+</head>
+
+<body>
+	<header class="topbar">
+		<div class="brand">
+			<span class="logo" aria-hidden="true">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+					stroke-linecap="round" stroke-linejoin="round">
+					<circle cx="6.5" cy="17.5" r="2.6" />
+					<circle cx="6.5" cy="6.5" r="2.6" />
+					<path d="M8.7 8.6 19 19M8.7 15.4 19 5" />
+				</svg>
+			</span>
+			<div class="brand-text">
+				<h1>Herramientas de Corte</h1>
+				<span class="sub" id="hostInfo">Conectando con Illustrator…</span>
+			</div>
+		</div>
+		<div class="top-actions">
+			<span class="chip chip-doc" id="chipDoc">
+				<i class="dot" aria-hidden="true"></i>
+				<span class="chip-label">Sin documento</span>
+			</span>
+			<span class="chip ghost" id="chipSelection" title="Objetos seleccionados">0 objetos</span>
+			<button id="langToggle" class="lang-toggle" type="button" title="Switch to English" aria-label="Switch to English">EN</button>
+			<button id="refresh" class="icon-btn" type="button" title="Actualizar estado del documento"
+				aria-label="Actualizar estado del documento">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+					stroke-linejoin="round">
+					<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" />
+					<path d="M20.8 4v4.6h-4.6" />
+				</svg>
+			</button>
+		</div>
+	</header>
+
+	<div class="ws">
+		<!-- ===================== HERRAMIENTAS ===================== -->
+		<aside class="rail" aria-label="Herramientas">
+			<label class="search">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+					aria-hidden="true">
+					<circle cx="11" cy="11" r="6.5" />
+					<path d="m16 16 4 4" />
+				</svg>
+				<input id="q" type="search" placeholder="Buscar herramienta…" autocomplete="off" spellcheck="false" />
+			</label>
+			<nav class="tool-list" id="toolList" aria-label="Lista de herramientas"></nav>
+		</aside>
+
+		<!-- ========================== CAMA ========================== -->
+		<section class="stage" aria-label="Cama de trabajo">
+			<div class="stage-head">
+				<div class="bedrow">
+					<select id="machine" class="machine-select" aria-label="Máquina, hoja o área"></select>
+					<span class="dims" id="dims">—</span>
+					<button id="swap" type="button" class="icon-btn tiny" title="Girar la cama (vertical / horizontal)"
+						aria-label="Girar la cama">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+							stroke-linecap="round" stroke-linejoin="round">
+							<path d="M4 8h12a4 4 0 0 1 0 8H8" />
+							<path d="m7 4.5-3 3.5 3 3.5" />
+							<path d="m11 19.5 3-3.5-3-3.5" />
+						</svg>
+					</button>
+					<label class="auto-resize" title="Redimensionar la mesa del documento al cambiar de cama">
+						<input type="checkbox" id="autoResize" checked /> auto
+					</label>
+				</div>
+				<button id="btnImport" type="button" class="btn btn-ghost btn-pull"
+					title="Importar un proyecto .cwprj de Brother CanvasWorkspace o un SVG">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+						stroke-linejoin="round">
+						<path d="M12 16V5" />
+						<path d="m7.5 9.5 4.5-4.5 4.5 4.5" />
+						<path d="M4.5 19.5h15" />
+					</svg>
+					<span>Importar</span>
+				</button>
+				<button id="btnLimpiar" type="button" class="btn btn-ghost btn-pull" title="Limpiar cama: vacía solo la vista previa del panel, como si no hubiera selección. No borra ni modifica nada en las capas de Illustrator">
+					<span>Limpiar cama</span>
+				</button>
+				<button id="btnPull" type="button" class="btn btn-primary btn-pull" title="Leer la selección de Illustrator">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+						stroke-linejoin="round">
+						<path d="M12 4v11" />
+						<path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+						<path d="M4.5 19.5h15" />
+					</svg>
+					<span>Traer selección</span>
+				</button>
+			</div>
+
+			<div class="custom-row" id="customRow" hidden>
+				<label>Ancho cama (mm) <input id="bedW" type="number" min="10" step="1" /></label>
+				<label>Alto cama (mm) <input id="bedH" type="number" min="10" step="1" /></label>
+			</div>
+
+			<div class="canvas-wrap inner-shadow" id="canvasWrap">
+				<canvas id="canvas"></canvas>
+				<div class="zoom-bar" id="zoomBar" aria-label="Zoom de la vista previa">
+					<button id="previewToggle" class="preview-toggle" type="button" title="Preview real" aria-label="Vista previa real de la selección" aria-pressed="false">Preview real</button>
+					<button id="zoomOut" type="button" title="Alejar (rueda del ratón sobre la vista)" aria-label="Alejar">−</button>
+					<button id="zoomPct" type="button" title="Restablecer zoom al 100% (doble clic en la vista)" aria-label="Restablecer zoom">100%</button>
+					<button id="zoomIn" type="button" title="Acercar (rueda del ratón sobre la vista)" aria-label="Acercar">+</button>
+				</div>
+				<div class="canvas-empty" id="emptyHint">
+					<strong>La cama está vacía</strong>
+					<span>Selecciona objetos en Illustrator y pulsa «Traer selección»</span>
+				</div>
+			</div>
+
+			<div class="meta" id="meta"></div>
+			<div class="options" id="options"></div>
+
+			<div class="actions">
+				<button id="btnDemo" type="button" class="btn btn-ghost" title="Cargar piezas de ejemplo">
+					Ejemplo
+				</button>
+				<button id="btnMultiSheet" type="button" class="btn btn-ghost" hidden
+					title="Llena la mesa actual y reparte el resto en capas nuevas">Aplicar en capas</button>
+				<button id="btnApply" type="button" class="btn btn-apply" disabled>Aplicar</button>
+			</div>
+
+			<p class="hintline" id="hint">Elige una herramienta y trae la selección.</p>
+		</section>
+	</div>
+
+	<input type="file" id="fileInput" hidden />
+
+	<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+	<script src="js/cep.js?v=20261229-2"></script>
+	<script src="js/i18n.js?v=20261229-2"></script>
+	<script src="js/ui.js?v=20261229-2"></script>
+	<script src="js/colorpicker.js?v=20261229-2"></script>
+	<script src="js/tools.js?v=20261229-2"></script>
+	<script src="js/machines.js?v=20261229-2"></script>
+	<script src="js/layout.js?v=20261229-2"></script>
+	<script src="js/silueta-auto.js?v=20261229-2"></script>
+	<script src="js/preview.js?v=20261229-2"></script>
+	<script src="js/host.js?v=20261229-2"></script>
+	<script src="js/model.js?v=20261229-2"></script>
+	<script src="js/cwprj.js?v=20261229-2"></script>
+	<script src="js/exporter.js?v=20261229-2"></script>
+	<script src="js/workspace.js?v=20261229-2"></script>
+</body>
+
+</html>

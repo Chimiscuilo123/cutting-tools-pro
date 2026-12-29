@@ -1,0 +1,29 @@
+# Changelog
+
+Release history for **Cutting Tools PRO**.
+
+## v1.1.0 — 2026-12-29 (first public release)
+
+- **Apply on layers** in Arrange Objects:
+  - the first batch is placed on the active layer;
+  - the remaining batches are placed on new layers in the current artboard;
+  - additional artboards are no longer created;
+  - if **Apply** leaves pieces out, the notice tells you to use **Apply on layers**.
+- Automatic PNG silhouette detection now runs **in batches**, at 700 px per side, with an on-disk **cache**.
+- Optional **Real preview**, off by default and automatically enabled in Image Silhouettes.
+- Safer artboard resizing in documents with multiple artboards: the active artboard keeps its position, and only the art that belongs to it is re-centered.
+- More reliable copies and rotations in Arrange Objects: copies are created before moving or rotating.
+- English UI now translates dynamic status details, hints and numbered layers (`Layer 2` / `Capa 2`), while the Spanish interface keeps its original labels.
+- Self-contained `.EXE` installer, `.BAT` installer, uninstaller, and diagnostics.
+- Documentation prepared for GitHub and a release build workflow.
+
+## v1.0.0
+
+- First stable release of Cutting Tools PRO.
+- 15 tools integrated into a dedicated panel for Adobe Illustrator.
+- Arrange Objects by shape, rectangles, or grid; internal holes, rotation, and copies.
+- Color picker, option templates, zoom, and ES/EN language switching.
+- Export to Brother CWPRJ, cut SVG, and print PNG.
+- Import of `.cwprj` projects and SVG files.
+- Tools for guides, outlines, silhouettes, marks, Snake Cut, cropping, mirroring, centering, and grids.
+- Automated tests for geometry, host commands, and export.

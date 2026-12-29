@@ -1,0 +1,35 @@
+Cutting Tools PRO v1.1.0
+========================
+
+QUICK START (PORTABLE ZIP)
+--------------------------
+1. Close Adobe Illustrator completely.
+2. Extract the entire ZIP to a local folder. Do not run install.bat from inside the ZIP preview.
+3. Double-click "install.bat".
+4. Wait for the message "Verified: 15 tools + panel".
+5. Open Illustrator and go to:
+   Window > Extensions > Cutting Tools PRO
+
+If the panel is not in the menu, run "diagnostics.bat", review its output, and restart Illustrator.
+
+REQUIREMENTS
+------------
+- Windows 10 or 11.
+- Adobe Illustrator 2022 or later (tested with 2026 / 30.3.0).
+- Python 3 is needed only for image silhouettes and Brother .cwprj projects.
+  Install the optional dependencies from the extracted folder with:
+  python -m pip install -r requirements.txt
+- Windows PowerShell 5.1 or later (included with Windows 10 and 11) to run the .bat installers.
+
+UNINSTALL
+---------
+1. Close Illustrator.
+2. Double-click "uninstall.bat".
+3. Open Illustrator again.
+
+To also clear the Developer Mode setting (PlayerDebugMode), run:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1 -CleanDebugMode
+Other unsigned extensions will stop loading when you do this.
+
+The installer works locally and does not upload files or data to any server.
+Full documentation: README.md

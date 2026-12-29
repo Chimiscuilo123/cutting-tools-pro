@@ -1,0 +1,13 @@
+# Dependencias opcionales de Python para las funciones que las usan.
+# Instalar con: python -m pip install -r requirements.txt
+#
+# Siluetas de imagen y detección automática de siluetas PNG:
+opencv-python
+numpy
+Pillow
+#
+# Importar/exportar proyectos de Brother CanvasWorkspace (.cwprj):
+svgelements
+#
+# Velocidad extra al descifrar CWPRJ; el convertidor también funciona sin ella:
+pycryptodome
