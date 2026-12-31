@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.1.1" src="https://img.shields.io/badge/version-1.1.1-2563eb?style=flat-square">
+  <img alt="Version 1.1.2" src="https://img.shields.io/badge/version-1.1.2-2563eb?style=flat-square">
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0ea5e9?style=flat-square">
   <img alt="Adobe Illustrator 2022 or later" src="https://img.shields.io/badge/Adobe%20Illustrator-2022%2B-ff9a00?style=flat-square">
   <img alt="Interface: English and Spanish" src="https://img.shields.io/badge/interface-English%20%7C%20Espa%C3%B1ol-10b981?style=flat-square">
@@ -18,14 +18,14 @@
 </p>
 
 <p align="center">
-  <a href="dist/Install-Cutting-Tools-v1.1.1.exe"><b>Download the Windows installer (.exe)</b></a>
+  <a href="dist/Install-Cutting-Tools-v1.1.2.exe"><b>Download the Windows installer (.exe)</b></a>
   &nbsp;·&nbsp;
-  <a href="dist/Cutting-Tools-PRO-v1.1.1.zip"><b>Portable ZIP</b></a>
+  <a href="dist/Cutting-Tools-PRO-v1.1.2.zip"><b>Portable ZIP</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/Chimiscuilo123/cutting-tools-pro/releases"><b>GitHub Releases</b></a>
 </p>
 
-**Current release:** v1.1.1 · 2026-12-31 — automatic Python dependency setup for client machines. Download the installer or portable ZIP from [GitHub Releases](https://github.com/Chimiscuilo123/cutting-tools-pro/releases) or from [`dist/`](dist/), and see [CHANGELOG.md](CHANGELOG.md) for the full history.
+**Current release:** v1.1.2 · 2026-12-31 — automatic pip repair for client Python installations without pip or ensurepip. Download the installer or portable ZIP from [GitHub Releases](https://github.com/Chimiscuilo123/cutting-tools-pro/releases) or from [`dist/`](dist/), and see [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 **Jump to:** [Why Cutting Tools PRO](#why-cutting-tools-pro) · [Requirements](#requirements) · [Installation](#installation) · [How it works](#how-it-works) · [The 15 tools](#the-15-tools) · [Arrange Objects](#arrange-objects-in-depth) · [PRO Exporter](#pro-exporter) · [Project structure](#project-structure) · [Troubleshooting](#troubleshooting) · [License](#license)
 
@@ -44,7 +44,16 @@ Cutting Tools PRO adds a complete production workspace to Adobe Illustrator. Fif
 - **Local and private.** Everything runs locally in Illustrator. No files or data are uploaded to any server.
 - **Proven by tests.** 322 automated checks cover geometry, nesting, multi-layer distribution, localization, exports, and host commands.
 
-## What's new in v1.1.1
+## What's new in v1.1.2
+
+- **Works when Python has no pip and no ensurepip.** Some client computers have Python 3 with both missing. The installer now downloads the official `get-pip.py` bootstrap into a temporary folder, uses that temporary pip once to install the optional packages inside the extension, and removes the temporary copy afterwards.
+- **The client's Python installation is not modified.** pip is not installed globally, no administrator rights are required, and the temporary bootstrap is cleaned up.
+- **Same one-click repair.** `setup-python.bat` repeats the check and uses the same pip bootstrap when needed.
+- **Clear error if pip cannot be downloaded.** The installer tells you to check the internet connection and run `setup-python.bat` again.
+- Internet is still needed only when pip or the optional packages must be downloaded.
+- No changes to the 15 Illustrator tools or the bilingual interface.
+
+## v1.1.1 — Python setup for client machines
 
 - **Client-ready Python setup.** The installer detects Python 3 and installs `opencv-python`, `numpy`, `Pillow`, `svgelements` and `pycryptodome` inside the extension itself when the client does not already have them. The user's global Python environment is not modified.
 - **One-click repair tool.** `setup-python.bat` can install or repair the optional packages at any time without reinstalling the whole extension.
@@ -74,7 +83,7 @@ The full history lives in [CHANGELOG.md](CHANGELOG.md).
   - Image Silhouettes and automatic PNG silhouette detection;
   - importing and exporting Brother CanvasWorkspace `.cwprj` projects.
 
-  The Windows installer automatically installs the optional packages **inside the extension** when Python 3 is available. The packages are reused from the client's Python environment when they are already present. This one-time setup requires an internet connection only if packages must be downloaded.
+  The Windows installer automatically installs the optional packages **inside the extension** when Python 3 is available. The packages are reused from the client's Python environment when they are already present. Python installations without pip or ensurepip are supported: the installer bootstraps a temporary pip with `get-pip.py`. This one-time setup requires an internet connection only if packages must be downloaded.
 
   To repair or repeat that setup at any time, run:
 
@@ -101,7 +110,7 @@ Download the installer or the portable ZIP from [GitHub Releases](https://github
 ### Option A — Windows installer (recommended)
 
 1. Close Illustrator.
-2. Download and run [`Install-Cutting-Tools-v1.1.1.exe`](dist/Install-Cutting-Tools-v1.1.1.exe).
+2. Download and run [`Install-Cutting-Tools-v1.1.2.exe`](dist/Install-Cutting-Tools-v1.1.2.exe).
 3. Open Illustrator and go to **Window → Extensions → Cutting Tools PRO**.
 
 > [!NOTE]
@@ -109,7 +118,7 @@ Download the installer or the portable ZIP from [GitHub Releases](https://github
 
 ### Option B — Portable ZIP
 
-1. Download and extract [`Cutting-Tools-PRO-v1.1.1.zip`](dist/Cutting-Tools-PRO-v1.1.1.zip) to a local folder. Do not run `install.bat` from inside the ZIP preview.
+1. Download and extract [`Cutting-Tools-PRO-v1.1.2.zip`](dist/Cutting-Tools-PRO-v1.1.2.zip) to a local folder. Do not run `install.bat` from inside the ZIP preview.
 2. Close Illustrator.
 3. Double-click **`install.bat`**.
 4. Open Illustrator and go to **Window → Extensions → Cutting Tools PRO**.
@@ -129,7 +138,7 @@ For unattended or custom installs, `install.ps1` accepts `-Destination <path>` t
 Verify the download against [`SHA256SUMS.txt`](dist/SHA256SUMS.txt) if you like:
 
 ```powershell
-Get-FileHash .\Install-Cutting-Tools-v1.1.1.exe -Algorithm SHA256
+Get-FileHash .\Install-Cutting-Tools-v1.1.2.exe -Algorithm SHA256
 ```
 
 > [!TIP]
@@ -312,8 +321,8 @@ Below 720 px wide, the tool list is placed at the top in a scrollable row and th
 cutting-tools-pro/
 ├─ .github/workflows/release.yml   GitHub Actions: builds release assets and publishes a Release
 ├─ dist/                           release assets for GitHub Releases
-│  ├─ Cutting-Tools-PRO-v1.1.1.zip
-│  ├─ Install-Cutting-Tools-v1.1.1.exe
+│  ├─ Cutting-Tools-PRO-v1.1.2.zip
+│  ├─ Install-Cutting-Tools-v1.1.2.exe
 │  └─ SHA256SUMS.txt
 ├─ docs/PUBLISH-TO-GITHUB.md       repository and release publishing guide
 ├─ screenshots/
@@ -407,6 +416,10 @@ Reduce the spacing or margin, choose another bed or sheet, or change the mode. P
 
 The client has Python 3 but the optional packages are missing. Close Illustrator and run `setup-python.bat` from the installer folder. It installs `opencv-python`, `numpy`, `Pillow`, `svgelements` and `pycryptodome` inside the extension; no global Python changes are needed. The current installer also performs this step automatically. If the message says Python 3 was not found, install Python 3 from python.org and run `setup-python.bat` again.
 
+**"pip is not available for this Python installation"**
+
+The client has Python 3, but neither pip nor ensurepip is present. Current installers and `setup-python.bat` handle this case automatically: they download `get-pip.py` and use a temporary copy of pip. The client's Python is not modified. If the download fails, check the internet connection and run `setup-python.bat` again.
+
 **Logs:** `%TEMP%\CEP12-ILST.log`
 
 ---
@@ -449,4 +462,4 @@ No `LICENSE` file has been added to this repository yet. The source code and ins
 
 ---
 
-<p align="center"><sub>Cutting Tools PRO · v1.1.1 · Built for Adobe Illustrator by Diego Tools</sub></p>
+<p align="center"><sub>Cutting Tools PRO · v1.1.2 · Built for Adobe Illustrator by Diego Tools</sub></p>

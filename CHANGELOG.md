@@ -2,6 +2,13 @@
 
 Release history for **Cutting Tools PRO**.
 
+## v1.1.2 — 2026-12-31
+
+- **Python installations without pip or ensurepip are now handled automatically.** The installer downloads the official `get-pip.py` bootstrap into a temporary folder, uses that temporary pip to install the optional packages inside the extension, and removes the temporary copy. The client's Python installation is not modified.
+- `setup-python.bat` / `setup-python.ps1` use the same fallback when repairing the Python features later.
+- Clear message if pip or the packages cannot be downloaded; check the internet connection and run `setup-python.bat` again.
+- No changes to the 15 Illustrator tools or the ES/EN interface.
+
 ## v1.1.1 — 2026-12-31
 
 - **Client-ready Python setup:** the installer detects Python 3 and installs `opencv-python`, `numpy`, `Pillow`, `svgelements` and `pycryptodome` inside the extension when the client does not already have them. It does not modify the global Python environment.

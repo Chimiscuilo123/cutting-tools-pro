@@ -30,7 +30,7 @@ if (-not $Version) {
     $Version = [string]$manifest.ExtensionManifest.ExtensionBundleVersion
 }
 if (-not $Version) {
-    throw 'Could not determine the version. Pass -Version 1.1.1.'
+    throw 'Could not determine the version. Pass -Version 1.1.2.'
 }
 
 if (-not (Test-Path -LiteralPath $screenshots)) {

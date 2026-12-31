@@ -126,30 +126,111 @@ if (-not (Test-Path -LiteralPath $requirements -PathType Leaf)) {
 
 Write-Status '  [4/4] Installing optional Python packages (first run may take a minute)...' 'Green'
 
-& $python.Exe -m pip --version 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0) {
-    Write-Status '        pip is missing. Trying to enable the bundled pip...' 'DarkYellow'
-    & $python.Exe -m ensurepip --user --default-pip 2>&1 | Out-Null
-    & $python.Exe -m pip --version 2>$null | Out-Null
+function Install-CuttingDependencies {
+    $script:installExitCode = 1
+    $pythonExe = $python.Exe
+
+    & $pythonExe -m pip --version 2>$null | Out-Null
+    $pipReady = ($LASTEXITCODE -eq 0)
+
+    if (-not $pipReady) {
+        Write-Status '        pip is missing. Trying to enable the bundled pip...' 'DarkYellow'
+        & $pythonExe -m ensurepip --user --default-pip 2>&1 | Out-Null
+        & $pythonExe -m pip --version 2>$null | Out-Null
+        $pipReady = ($LASTEXITCODE -eq 0)
+    }
+
+    if (-not $pipReady) {
+        # Some Python installations ship without pip and without ensurepip.
+        # Bootstrap pip into a temporary folder so the client's Python is untouched.
+        Write-Status '        pip is not bundled with this Python. Downloading a temporary copy of pip...' 'DarkYellow'
+        try {
+            $script:bootstrapRoot = Join-Path ([IO.Path]::GetTempPath()) ('cutting-tools-pip-' + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Force -Path $script:bootstrapRoot | Out-Null
+        }
+        catch {
+            Write-Status ('  Could not create a temporary folder: ' + $_.Exception.Message) 'Yellow'
+            return
+        }
+
+        $getPip = Join-Path $script:bootstrapRoot 'get-pip.py'
+        $download = 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])'
+        & $pythonExe -c $download 'https://bootstrap.pypa.io/get-pip.py' $getPip 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $getPip -PathType Leaf)) {
+            Write-Status '  pip could not be downloaded from https://bootstrap.pypa.io/get-pip.py.' 'Yellow'
+            Write-Status '  Check the internet connection and run setup-python.bat again.' 'DarkYellow'
+            return
+        }
+
+        $bootstrapDir = Join-Path $script:bootstrapRoot 'pip'
+        New-Item -ItemType Directory -Force -Path $bootstrapDir | Out-Null
+
+        # PIP_TARGET makes get-pip.py install pip only inside the temporary folder.
+        $env:PIP_TARGET = $bootstrapDir
+        $env:PIP_DISABLE_PIP_VERSION_CHECK = '1'
+        & $pythonExe $getPip --no-warn-script-location
+        $bootstrapExit = $LASTEXITCODE
+        Remove-Item Env:PIP_TARGET -ErrorAction SilentlyContinue
+
+        if ($bootstrapExit -ne 0) {
+            Write-Status '  pip could not be installed for this Python installation.' 'Yellow'
+            Write-Status '  Run setup-python.bat again. If it still fails, reinstall Python 3 with pip enabled.' 'DarkYellow'
+            return
+        }
+
+        # Make the temporary pip importable for the real dependency install.
+        if ($oldPythonPath) {
+            $env:PYTHONPATH = "$bootstrapDir;$oldPythonPath"
+        }
+        else {
+            $env:PYTHONPATH = $bootstrapDir
+        }
+
+        & $pythonExe -m pip --version 2>$null | Out-Null
+        $pipReady = ($LASTEXITCODE -eq 0)
+    }
+
+    if (-not $pipReady) {
+        Write-Status '  pip is not available for this Python installation.' 'Yellow'
+        Write-Status '  Reinstall Python 3 with pip enabled, then run setup-python.bat.' 'DarkYellow'
+        return
+    }
+
+    # A user-level PIP_TARGET would conflict with --target; remove it during install.
+    Remove-Item Env:PIP_TARGET -ErrorAction SilentlyContinue
+
+    New-Item -ItemType Directory -Force -Path $Target | Out-Null
+    & $pythonExe -m pip install --target $Target --upgrade --disable-pip-version-check --no-input --progress-bar off --retries 2 --timeout 30 -r $requirements
+    if ($LASTEXITCODE -ne 0) {
+        Write-Status '  Python packages could not be installed. Check the internet connection and try setup-python.bat.' 'Yellow'
+        return
+    }
+
+    if (Test-PythonModules -Exe $pythonExe -Path $Target) {
+        Write-Status '  Python dependencies ready for Image Silhouettes and CWPRJ.' 'Green'
+        $script:installExitCode = 0
+    }
+    else {
+        Write-Status '  Python packages were downloaded but could not be imported. Run setup-python.bat again.' 'Yellow'
+    }
 }
 
-if ($LASTEXITCODE -ne 0) {
-    Write-Status '  pip is not available for this Python installation.' 'Yellow'
-    Write-Status '  Reinstall Python 3 with pip enabled, then run setup-python.bat.' 'DarkYellow'
-    exit 1
+$oldPythonPath = $env:PYTHONPATH
+$oldPipTarget = $env:PIP_TARGET
+$oldPipVersionCheck = $env:PIP_DISABLE_PIP_VERSION_CHECK
+$script:bootstrapRoot = $null
+$script:installExitCode = 1
+
+try {
+    Install-CuttingDependencies
+}
+finally {
+    if ($script:bootstrapRoot -and (Test-Path -LiteralPath $script:bootstrapRoot)) {
+        Remove-Item -LiteralPath $script:bootstrapRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if ($null -eq $oldPipTarget) { Remove-Item Env:PIP_TARGET -ErrorAction SilentlyContinue } else { $env:PIP_TARGET = $oldPipTarget }
+    if ($null -eq $oldPipVersionCheck) { Remove-Item Env:PIP_DISABLE_PIP_VERSION_CHECK -ErrorAction SilentlyContinue } else { $env:PIP_DISABLE_PIP_VERSION_CHECK = $oldPipVersionCheck }
+    if ($null -eq $oldPythonPath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue } else { $env:PYTHONPATH = $oldPythonPath }
 }
 
-New-Item -ItemType Directory -Force -Path $Target | Out-Null
-& $python.Exe -m pip install --target $Target --upgrade --disable-pip-version-check --no-input --progress-bar off --retries 2 --timeout 30 -r $requirements
-if ($LASTEXITCODE -ne 0) {
-    Write-Status '  Python packages could not be installed. Check the internet connection and try setup-python.bat.' 'Yellow'
-    exit 1
-}
-
-if (Test-PythonModules -Exe $python.Exe -Path $Target) {
-    Write-Status '  Python dependencies ready for Image Silhouettes and CWPRJ.' 'Green'
-    exit 0
-}
-
-Write-Status '  Python packages were downloaded but could not be imported. Run setup-python.bat again.' 'Yellow'
-exit 1
+exit $script:installExitCode

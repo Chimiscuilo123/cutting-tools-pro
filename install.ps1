@@ -21,7 +21,7 @@ $bundleId = 'com.diegotools.herramientascorte'
 $productName = 'Cutting Tools PRO'
 $source = Join-Path $PSScriptRoot 'extension'
 $manifestPath = Join-Path $source 'CSXS\manifest.xml'
-$version = '1.1.1'
+$version = '1.1.2'
 if (Test-Path -LiteralPath $manifestPath) {
     try {
         [xml]$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8

@@ -1,4 +1,4 @@
-Cutting Tools PRO v1.1.1
+Cutting Tools PRO v1.1.2
 ========================
 
 QUICK START (PORTABLE ZIP)
@@ -15,6 +15,11 @@ Pillow, svgelements and pycryptodome) inside the extension when Python 3
 is available. No global Python changes are needed. The first setup needs
 internet only if those packages are not already present.
 
+Some Python installations have neither pip nor ensurepip. The installer
+handles this automatically by downloading a temporary copy of pip; the
+client's Python installation is not modified. An internet connection is
+required in that case.
+
 If the panel is not in the menu, run "diagnostics.bat", review its output, and restart Illustrator.
 If silhouettes report "No module named 'cv2'", close Illustrator and run
 "setup-python.bat"; it installs or repairs those packages.
@@ -24,7 +29,8 @@ REQUIREMENTS
 - Windows 10 or 11.
 - Adobe Illustrator 2022 or later (tested with 2026 / 30.3.0).
 - Python 3 is needed only for image silhouettes and Brother .cwprj projects.
-  Install the optional dependencies from the extracted folder with:
+  Run setup-python.bat from the extracted folder to install the optional
+  dependencies. If pip is already available, you can also use:
   python -m pip install -r requirements.txt
 - Windows PowerShell 5.1 or later (included with Windows 10 and 11) to run the .bat installers.
 
