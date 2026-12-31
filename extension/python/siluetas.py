@@ -19,6 +19,9 @@ if os.path.isdir(_DEPS) and _DEPS not in sys.path:
 try:
     import cv2
     import numpy as np
+    _faltan = [n for n in ("imread", "findContours", "cvtColor", "approxPolyDP", "connectedComponents") if not hasattr(cv2, n)]
+    if _faltan:
+        raise ImportError("OpenCV is incomplete (missing: " + ", ".join(_faltan) + ")")
 except Exception as exc:  # pragma: no cover
     print(json.dumps({
         "error": "Falta OpenCV/numpy. Ejecuta setup-python.bat o reinstala la extensión. "

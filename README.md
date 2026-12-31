@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.1.2" src="https://img.shields.io/badge/version-1.1.2-2563eb?style=flat-square">
+  <img alt="Version 1.1.3" src="https://img.shields.io/badge/version-1.1.3-2563eb?style=flat-square">
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0ea5e9?style=flat-square">
   <img alt="Adobe Illustrator 2022 or later" src="https://img.shields.io/badge/Adobe%20Illustrator-2022%2B-ff9a00?style=flat-square">
   <img alt="Interface: English and Spanish" src="https://img.shields.io/badge/interface-English%20%7C%20Espa%C3%B1ol-10b981?style=flat-square">
@@ -18,14 +18,14 @@
 </p>
 
 <p align="center">
-  <a href="dist/Install-Cutting-Tools-v1.1.2.exe"><b>Download the Windows installer (.exe)</b></a>
+  <a href="dist/Install-Cutting-Tools-v1.1.3.exe"><b>Download the Windows installer (.exe)</b></a>
   &nbsp;·&nbsp;
-  <a href="dist/Cutting-Tools-PRO-v1.1.2.zip"><b>Portable ZIP</b></a>
+  <a href="dist/Cutting-Tools-PRO-v1.1.3.zip"><b>Portable ZIP</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/Chimiscuilo123/cutting-tools-pro/releases"><b>GitHub Releases</b></a>
 </p>
 
-**Current release:** v1.1.2 · 2026-12-31 — automatic pip repair for client Python installations without pip or ensurepip. Download the installer or portable ZIP from [GitHub Releases](https://github.com/Chimiscuilo123/cutting-tools-pro/releases) or from [`dist/`](dist/), and see [CHANGELOG.md](CHANGELOG.md) for the full history.
+**Current release:** v1.1.3 · 2026-12-31 — detects and repairs incomplete OpenCV installations on client machines. Download the installer or portable ZIP from [GitHub Releases](https://github.com/Chimiscuilo123/cutting-tools-pro/releases) or from [`dist/`](dist/), and see [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 **Jump to:** [Why Cutting Tools PRO](#why-cutting-tools-pro) · [Requirements](#requirements) · [Installation](#installation) · [How it works](#how-it-works) · [The 15 tools](#the-15-tools) · [Arrange Objects](#arrange-objects-in-depth) · [PRO Exporter](#pro-exporter) · [Project structure](#project-structure) · [Troubleshooting](#troubleshooting) · [License](#license)
 
@@ -44,7 +44,15 @@ Cutting Tools PRO adds a complete production workspace to Adobe Illustrator. Fif
 - **Local and private.** Everything runs locally in Illustrator. No files or data are uploaded to any server.
 - **Proven by tests.** 322 automated checks cover geometry, nesting, multi-layer distribution, localization, exports, and host commands.
 
-## What's new in v1.1.2
+## What's new in v1.1.3
+
+- **OpenCV is tested for real functions, not only for its name.** The installer no longer trusts any module that merely imports as `cv2`: it verifies `imread`, `imdecode`, `imencode`, color conversion, morphology, contours and a small in-memory BMP round-trip. The same check is used for the global Python and for `python-deps`.
+- **Incomplete or fake OpenCV installations are repaired.** If a client has a `cv2` module that imports but lacks `imread`, the installer now installs the official OpenCV inside the extension. The local packages take precedence over the broken global module, so Image Silhouettes work.
+- **A damaged `python-deps` folder is replaced safely.** The previous local folder is moved aside only during the repair and restored if the download fails. A broken local copy can no longer shadow a working global Python installation.
+- **Clearer message.** If OpenCV is incomplete, the panel now says which functions are missing and tells the user to run `setup-python.bat`.
+- No changes to the 15 Illustrator tools or the bilingual ES/EN interface.
+
+## v1.1.2 — Python setup for clients without pip
 
 - **Works when Python has no pip and no ensurepip.** Some client computers have Python 3 with both missing. The installer now downloads the official `get-pip.py` bootstrap into a temporary folder, uses that temporary pip once to install the optional packages inside the extension, and removes the temporary copy afterwards.
 - **The client's Python installation is not modified.** pip is not installed globally, no administrator rights are required, and the temporary bootstrap is cleaned up.
@@ -83,7 +91,7 @@ The full history lives in [CHANGELOG.md](CHANGELOG.md).
   - Image Silhouettes and automatic PNG silhouette detection;
   - importing and exporting Brother CanvasWorkspace `.cwprj` projects.
 
-  The Windows installer automatically installs the optional packages **inside the extension** when Python 3 is available. The packages are reused from the client's Python environment when they are already present. Python installations without pip or ensurepip are supported: the installer bootstraps a temporary pip with `get-pip.py`. This one-time setup requires an internet connection only if packages must be downloaded.
+  The Windows installer automatically installs the optional packages **inside the extension** when Python 3 is available. The packages are reused from the client's Python environment when they are already present. Python installations without pip or ensurepip are supported: the installer bootstraps a temporary pip with `get-pip.py`. An incomplete or unrelated `cv2` module is detected and repaired with a local OpenCV copy. This one-time setup requires an internet connection only if packages must be downloaded.
 
   To repair or repeat that setup at any time, run:
 
@@ -110,7 +118,7 @@ Download the installer or the portable ZIP from [GitHub Releases](https://github
 ### Option A — Windows installer (recommended)
 
 1. Close Illustrator.
-2. Download and run [`Install-Cutting-Tools-v1.1.2.exe`](dist/Install-Cutting-Tools-v1.1.2.exe).
+2. Download and run [`Install-Cutting-Tools-v1.1.3.exe`](dist/Install-Cutting-Tools-v1.1.3.exe).
 3. Open Illustrator and go to **Window → Extensions → Cutting Tools PRO**.
 
 > [!NOTE]
@@ -118,7 +126,7 @@ Download the installer or the portable ZIP from [GitHub Releases](https://github
 
 ### Option B — Portable ZIP
 
-1. Download and extract [`Cutting-Tools-PRO-v1.1.2.zip`](dist/Cutting-Tools-PRO-v1.1.2.zip) to a local folder. Do not run `install.bat` from inside the ZIP preview.
+1. Download and extract [`Cutting-Tools-PRO-v1.1.3.zip`](dist/Cutting-Tools-PRO-v1.1.3.zip) to a local folder. Do not run `install.bat` from inside the ZIP preview.
 2. Close Illustrator.
 3. Double-click **`install.bat`**.
 4. Open Illustrator and go to **Window → Extensions → Cutting Tools PRO**.
@@ -138,7 +146,7 @@ For unattended or custom installs, `install.ps1` accepts `-Destination <path>` t
 Verify the download against [`SHA256SUMS.txt`](dist/SHA256SUMS.txt) if you like:
 
 ```powershell
-Get-FileHash .\Install-Cutting-Tools-v1.1.2.exe -Algorithm SHA256
+Get-FileHash .\Install-Cutting-Tools-v1.1.3.exe -Algorithm SHA256
 ```
 
 > [!TIP]
@@ -321,8 +329,8 @@ Below 720 px wide, the tool list is placed at the top in a scrollable row and th
 cutting-tools-pro/
 ├─ .github/workflows/release.yml   GitHub Actions: builds release assets and publishes a Release
 ├─ dist/                           release assets for GitHub Releases
-│  ├─ Cutting-Tools-PRO-v1.1.2.zip
-│  ├─ Install-Cutting-Tools-v1.1.2.exe
+│  ├─ Cutting-Tools-PRO-v1.1.3.zip
+│  ├─ Install-Cutting-Tools-v1.1.3.exe
 │  └─ SHA256SUMS.txt
 ├─ docs/PUBLISH-TO-GITHUB.md       repository and release publishing guide
 ├─ screenshots/
@@ -416,6 +424,10 @@ Reduce the spacing or margin, choose another bed or sheet, or change the mode. P
 
 The client has Python 3 but the optional packages are missing. Close Illustrator and run `setup-python.bat` from the installer folder. It installs `opencv-python`, `numpy`, `Pillow`, `svgelements` and `pycryptodome` inside the extension; no global Python changes are needed. The current installer also performs this step automatically. If the message says Python 3 was not found, install Python 3 from python.org and run `setup-python.bat` again.
 
+**"module 'cv2' has no attribute 'imread'"**
+
+The Python in use has an incomplete or unrelated module named `cv2` that imports but does not contain OpenCV's functions. Close Illustrator and run `setup-python.bat` from the installer folder. The current installer also detects this case automatically and installs the official OpenCV inside the extension, which takes precedence over the broken module. If the message persists, run `diagnostics.bat` and check for another file or folder named `cv2` earlier in the Python path.
+
 **"pip is not available for this Python installation"**
 
 The client has Python 3, but neither pip nor ensurepip is present. Current installers and `setup-python.bat` handle this case automatically: they download `get-pip.py` and use a temporary copy of pip. The client's Python is not modified. If the download fails, check the internet connection and run `setup-python.bat` again.
@@ -462,4 +474,4 @@ No `LICENSE` file has been added to this repository yet. The source code and ins
 
 ---
 
-<p align="center"><sub>Cutting Tools PRO · v1.1.2 · Built for Adobe Illustrator by Diego Tools</sub></p>
+<p align="center"><sub>Cutting Tools PRO · v1.1.3 · Built for Adobe Illustrator by Diego Tools</sub></p>

@@ -1,4 +1,4 @@
-Cutting Tools PRO v1.1.2
+Cutting Tools PRO v1.1.3
 ========================
 
 QUICK START (PORTABLE ZIP)
@@ -20,9 +20,17 @@ handles this automatically by downloading a temporary copy of pip; the
 client's Python installation is not modified. An internet connection is
 required in that case.
 
+The installer also verifies that OpenCV really works (imread, imdecode,
+contours, morphology and a small BMP round-trip). If it finds an incomplete
+or unrelated module named cv2, it installs a complete OpenCV copy inside
+the extension.
+
 If the panel is not in the menu, run "diagnostics.bat", review its output, and restart Illustrator.
 If silhouettes report "No module named 'cv2'", close Illustrator and run
 "setup-python.bat"; it installs or repairs those packages.
+If silhouettes report "module 'cv2' has no attribute 'imread'", close
+Illustrator and run "setup-python.bat"; it installs a complete OpenCV copy
+inside the extension.
 
 REQUIREMENTS
 ------------

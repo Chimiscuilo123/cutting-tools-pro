@@ -2,6 +2,14 @@
 
 Release history for **Cutting Tools PRO**.
 
+## v1.1.3 — 2026-12-31
+
+- **OpenCV is validated with real functions.** The dependency check now verifies `cv2.imread`, `imdecode`, `imencode`, color conversion, morphology and contours, plus a small in-memory BMP round-trip, instead of only importing a module named `cv2`. This catches incomplete or unrelated `cv2` modules that caused `module 'cv2' has no attribute 'imread'`.
+- When the existing OpenCV is incomplete, the installer now installs the official `opencv-python` inside the extension. The local OpenCV takes precedence over the broken global module.
+- A damaged `python-deps` folder is replaced safely: it is moved aside during the repair and restored if the installation fails. An invalid local copy can no longer shadow a working global Python.
+- The panel now explains which OpenCV functions are missing and points to `setup-python.bat`.
+- No changes to the 15 Illustrator tools or the ES/EN interface.
+
 ## v1.1.2 — 2026-12-31
 
 - **Python installations without pip or ensurepip are now handled automatically.** The installer downloads the official `get-pip.py` bootstrap into a temporary folder, uses that temporary pip to install the optional packages inside the extension, and removes the temporary copy. The client's Python installation is not modified.

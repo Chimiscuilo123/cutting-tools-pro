@@ -170,7 +170,7 @@ if (Test-Path -LiteralPath $pythonSetup -PathType Leaf) {
         Show-Detail 'Install Python 3 from python.org, then run setup-python.bat.'
     }
     else {
-        Show-Warn 'Python 3 was found, but OpenCV/NumPy/Pillow/svgelements are missing.'
+        Show-Warn 'Python 3 was found, but OpenCV/NumPy/Pillow/svgelements are missing or incomplete.'
         Show-Detail 'Close Illustrator and run setup-python.bat. The script installs the packages inside the extension.'
     }
 }

@@ -78,14 +78,48 @@ function Test-PythonModules {
         [string]$Exe,
         [string]$Path
     )
+    # Importing a module is not enough: some client computers have an incomplete
+    # or unrelated module named cv2 that imports but lacks OpenCV functions such
+    # as imread. Test the real API and run a tiny cv2 round-trip instead.
+    $code = @'
+import sys
+if len(sys.argv) > 1:
+    sys.path.insert(0, sys.argv[1])
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw
+import svgelements
+
+required = (
+    'imread', 'imdecode', 'imencode', 'resize', 'cvtColor', 'connectedComponents',
+    'getStructuringElement', 'morphologyEx', 'dilate', 'findContours',
+    'contourArea', 'approxPolyDP', 'IMREAD_UNCHANGED', 'INTER_AREA',
+    'COLOR_BGR2GRAY', 'MORPH_ELLIPSE', 'MORPH_OPEN', 'MORPH_CLOSE',
+    'RETR_CCOMP', 'CHAIN_APPROX_SIMPLE',
+)
+missing = [name for name in required if not hasattr(cv2, name)]
+if missing:
+    raise SystemExit('incomplete cv2: ' + ', '.join(missing))
+
+small = np.zeros((8, 8, 3), dtype=np.uint8)
+ok, encoded = cv2.imencode('.bmp', small)
+if not ok or encoded is None:
+    raise SystemExit('cv2.imencode could not encode a BMP test image')
+decoded = cv2.imdecode(encoded, cv2.IMREAD_UNCHANGED)
+if decoded is None or decoded.shape[0] != 8:
+    raise SystemExit('cv2.imdecode could not decode a BMP test image')
+
+gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+gray = cv2.morphologyEx(gray, cv2.MORPH_OPEN, kernel)
+contours, hierarchy = cv2.findContours(gray, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+'@
+    $arguments = @('-c', $code)
     if ($Path) {
-        $safe = $Path.Replace("'", "''")
-        $code = "import sys; sys.path.insert(0, r'$safe'); import cv2, numpy, PIL, svgelements"
+        $arguments += $Path
     }
-    else {
-        $code = 'import cv2, numpy, PIL, svgelements'
-    }
-    & $Exe -c $code 2>$null | Out-Null
+    & $Exe @arguments 2>$null | Out-Null
     return ($LASTEXITCODE -eq 0)
 }
 
@@ -98,23 +132,42 @@ if (-not $python) {
 }
 
 $globalReady = Test-PythonModules -Exe $python.Exe
+$targetExists = Test-Path -LiteralPath $Target -PathType Container
 $localReady = $false
-if (Test-Path -LiteralPath $Target -PathType Container) {
+if ($targetExists) {
     $localReady = Test-PythonModules -Exe $python.Exe -Path $Target
 }
 
 if ($CheckOnly) {
-    if ($globalReady -or $localReady) { exit 0 }
+    # python-deps is inserted before site-packages at runtime. An incomplete local
+    # folder must not be ignored just because the global Python has working packages.
+    if ($localReady -or ($globalReady -and -not $targetExists)) { exit 0 }
     exit 1
-}
-
-if ($globalReady) {
-    Write-Status '  [4/4] Python dependencies already available.' 'Green'
-    exit 0
 }
 
 if ($localReady) {
     Write-Status '  [4/4] Local Python dependencies already installed.' 'Green'
+    exit 0
+}
+
+if ($globalReady) {
+    if ($targetExists) {
+        # The local folder is incomplete and would shadow the working global
+        # packages at runtime. Move it out of the way and use the global ones.
+        $incomplete = $Target + '.incomplete-' + [guid]::NewGuid().ToString('N')
+        try {
+            Move-Item -LiteralPath $Target -Destination $incomplete -Force -ErrorAction Stop
+            Remove-Item -LiteralPath $incomplete -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Status '  [4/4] Python dependencies already available (removed an incomplete local copy).' 'Green'
+            exit 0
+        }
+        catch {
+            Write-Status '  An incomplete local Python package folder could not be replaced.' 'Yellow'
+            Write-Status '  Close Illustrator and run setup-python.bat again.' 'DarkYellow'
+            exit 1
+        }
+    }
+    Write-Status '  [4/4] Python dependencies already available.' 'Green'
     exit 0
 }
 
@@ -199,19 +252,52 @@ function Install-CuttingDependencies {
     # A user-level PIP_TARGET would conflict with --target; remove it during install.
     Remove-Item Env:PIP_TARGET -ErrorAction SilentlyContinue
 
-    New-Item -ItemType Directory -Force -Path $Target | Out-Null
-    & $pythonExe -m pip install --target $Target --upgrade --disable-pip-version-check --no-input --progress-bar off --retries 2 --timeout 30 -r $requirements
-    if ($LASTEXITCODE -ne 0) {
-        Write-Status '  Python packages could not be installed. Check the internet connection and try setup-python.bat.' 'Yellow'
-        return
+    $backup = $null
+    if (Test-Path -LiteralPath $Target) {
+        $backup = $Target + '.incomplete-' + [guid]::NewGuid().ToString('N')
+        try {
+            Move-Item -LiteralPath $Target -Destination $backup -Force -ErrorAction Stop
+            Write-Status '        Replacing an incomplete local copy of the Python packages...' 'DarkYellow'
+        }
+        catch {
+            Write-Status '  An incomplete local Python package folder could not be replaced.' 'Yellow'
+            Write-Status '  Close Illustrator and run setup-python.bat again.' 'DarkYellow'
+            return
+        }
     }
 
-    if (Test-PythonModules -Exe $pythonExe -Path $Target) {
-        Write-Status '  Python dependencies ready for Image Silhouettes and CWPRJ.' 'Green'
-        $script:installExitCode = 0
+    try {
+        New-Item -ItemType Directory -Force -Path $Target | Out-Null
+        & $pythonExe -m pip install --target $Target --upgrade --disable-pip-version-check --no-input --progress-bar off --retries 2 --timeout 30 -r $requirements
+        if ($LASTEXITCODE -ne 0) {
+            Write-Status '  Python packages could not be installed. Check the internet connection and try setup-python.bat.' 'Yellow'
+            return
+        }
+
+        if (Test-PythonModules -Exe $pythonExe -Path $Target) {
+            Write-Status '  Python dependencies ready for Image Silhouettes and CWPRJ.' 'Green'
+            $script:installExitCode = 0
+        }
+        else {
+            Write-Status '  Python packages were downloaded but could not be imported. Run setup-python.bat again.' 'Yellow'
+        }
     }
-    else {
-        Write-Status '  Python packages were downloaded but could not be imported. Run setup-python.bat again.' 'Yellow'
+    finally {
+        if ($script:installExitCode -eq 0) {
+            if ($backup -and (Test-Path -LiteralPath $backup)) {
+                Remove-Item -LiteralPath $backup -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+        else {
+            # A failed repair must not leave a broken local folder shadowing the
+            # previous packages. Restore the previous folder for the next attempt.
+            if (Test-Path -LiteralPath $Target) {
+                Remove-Item -LiteralPath $Target -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            if ($backup -and (Test-Path -LiteralPath $backup)) {
+                Move-Item -LiteralPath $backup -Destination $Target -Force -ErrorAction SilentlyContinue
+            }
+        }
     }
 }
 
