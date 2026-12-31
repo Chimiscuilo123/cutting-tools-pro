@@ -26,6 +26,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
 
+_DEPS = Path(__file__).resolve().parent.parent / "python-deps"
+if _DEPS.is_dir():
+    sys.path.insert(0, str(_DEPS))
+
 import cwprj_a_svg as base
 
 # svgelements se distribuye con la aplicación compilada; para ejecutar el código

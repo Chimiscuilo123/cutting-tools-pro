@@ -9,13 +9,22 @@ Cada polígono va en píxeles de la imagen (y hacia abajo).
 """
 import argparse
 import json
+import os
 import sys
+
+_DEPS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "python-deps")
+if os.path.isdir(_DEPS) and _DEPS not in sys.path:
+    sys.path.insert(0, _DEPS)
 
 try:
     import cv2
     import numpy as np
 except Exception as exc:  # pragma: no cover
-    print(json.dumps({"error": "Falta OpenCV/numpy: " + str(exc)}))
+    print(json.dumps({
+        "error": "Falta OpenCV/numpy. Ejecuta setup-python.bat o reinstala la extensión. "
+                 "Missing OpenCV/NumPy: run setup-python.bat or reinstall the extension. "
+                 + str(exc)
+    }))
     sys.exit(0)
 
 

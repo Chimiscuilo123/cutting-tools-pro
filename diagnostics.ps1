@@ -156,14 +156,36 @@ else {
     }
 }
 
+# ------------------------------------------------------------ Python features
+Show-Section '4. Python features (optional)'
+$pythonSetup = Join-Path $PSScriptRoot 'setup-python.ps1'
+if (Test-Path -LiteralPath $pythonSetup -PathType Leaf) {
+    & $pythonSetup -CheckOnly -Quiet
+    $pythonResult = $LASTEXITCODE
+    if ($pythonResult -eq 0) {
+        Show-Ok 'Python 3 and the silhouette/CWPRJ packages are available.'
+    }
+    elseif ($pythonResult -eq 2) {
+        Show-Warn 'Python 3 was not found. Silhouettes and CWPRJ import/export need it.'
+        Show-Detail 'Install Python 3 from python.org, then run setup-python.bat.'
+    }
+    else {
+        Show-Warn 'Python 3 was found, but OpenCV/NumPy/Pillow/svgelements are missing.'
+        Show-Detail 'Close Illustrator and run setup-python.bat. The script installs the packages inside the extension.'
+    }
+}
+else {
+    Show-Warn 'setup-python.ps1 was not found next to diagnostics.ps1.'
+}
+
 # ------------------------------------------------------------ CEP processes
-Show-Section '4. Running CEP runtime'
+Show-Section '5. Running CEP runtime'
 $cepProcesses = @(Get-Process -Name 'CEPHtmlEngine', 'CEPHtmlEngineHelper' -ErrorAction SilentlyContinue)
 if ($cepProcesses.Count -gt 0) { Show-Detail "$($cepProcesses.Count) active CEP process(es)" }
 else { Show-Detail 'No active CEP processes (normal when Illustrator is closed)' }
 
 # ------------------------------------------------------------ Log
-Show-Section '5. CEP log'
+Show-Section '6. CEP log'
 $logPath = Join-Path $env:TEMP 'CEP12-ILST.log'
 if (Test-Path $logPath) {
     Show-Ok "Log found: $logPath"

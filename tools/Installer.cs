@@ -23,6 +23,10 @@ internal static class Program
             Environment.GetEnvironmentVariable("CUTTING_TOOLS_NO_PAUSE"),
             Environment.GetEnvironmentVariable("HERRAMIENTAS_CORTE_NO_PAUSE")
         );
+        bool skipPythonDeps = IsEnabled(
+            Environment.GetEnvironmentVariable("CUTTING_TOOLS_SKIP_PYTHON_DEPS"),
+            null
+        );
         bool debug = IsEnabled(
             Environment.GetEnvironmentVariable("CUTTING_TOOLS_DEBUG"),
             Environment.GetEnvironmentVariable("HERRAMIENTAS_CORTE_DEBUG")
@@ -41,6 +45,10 @@ internal static class Program
             else if (args[i].Equals("-NoPause", StringComparison.OrdinalIgnoreCase))
             {
                 noPause = true;
+            }
+            else if (args[i].Equals("-SkipPythonDeps", StringComparison.OrdinalIgnoreCase))
+            {
+                skipPythonDeps = true;
             }
         }
 
@@ -74,6 +82,10 @@ internal static class Program
             if (noDebugMode)
             {
                 arguments.Append(" -NoDebugMode");
+            }
+            if (skipPythonDeps)
+            {
+                arguments.Append(" -SkipPythonDeps");
             }
 
             ProcessStartInfo psi = new ProcessStartInfo("powershell.exe", arguments.ToString());

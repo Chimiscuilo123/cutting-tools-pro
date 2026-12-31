@@ -31,6 +31,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
 
+_DEPS = Path(__file__).resolve().parent.parent / "python-deps"
+if _DEPS.is_dir():
+    sys.path.insert(0, str(_DEPS))
+
 
 # ---------------------------------------------------------------------------
 # Descifrado del contenedor .cwprj

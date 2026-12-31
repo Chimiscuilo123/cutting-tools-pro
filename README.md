@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-2563eb?style=flat-square">
+  <img alt="Version 1.1.1" src="https://img.shields.io/badge/version-1.1.1-2563eb?style=flat-square">
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0ea5e9?style=flat-square">
   <img alt="Adobe Illustrator 2022 or later" src="https://img.shields.io/badge/Adobe%20Illustrator-2022%2B-ff9a00?style=flat-square">
   <img alt="Interface: English and Spanish" src="https://img.shields.io/badge/interface-English%20%7C%20Espa%C3%B1ol-10b981?style=flat-square">
@@ -18,14 +18,14 @@
 </p>
 
 <p align="center">
-  <a href="dist/Install-Cutting-Tools-v1.1.0.exe"><b>Download the Windows installer (.exe)</b></a>
+  <a href="dist/Install-Cutting-Tools-v1.1.1.exe"><b>Download the Windows installer (.exe)</b></a>
   &nbsp;·&nbsp;
-  <a href="dist/Cutting-Tools-PRO-v1.1.0.zip"><b>Portable ZIP</b></a>
+  <a href="dist/Cutting-Tools-PRO-v1.1.1.zip"><b>Portable ZIP</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/Chimiscuilo123/cutting-tools-pro/releases"><b>GitHub Releases</b></a>
 </p>
 
-**Current release:** v1.1.0 · 2026-12-29 — the first public release. Download the installer or portable ZIP from [GitHub Releases](https://github.com/Chimiscuilo123/cutting-tools-pro/releases) or from [`dist/`](dist/), and see [CHANGELOG.md](CHANGELOG.md) for the full history.
+**Current release:** v1.1.1 · 2026-12-31 — automatic Python dependency setup for client machines. Download the installer or portable ZIP from [GitHub Releases](https://github.com/Chimiscuilo123/cutting-tools-pro/releases) or from [`dist/`](dist/), and see [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 **Jump to:** [Why Cutting Tools PRO](#why-cutting-tools-pro) · [Requirements](#requirements) · [Installation](#installation) · [How it works](#how-it-works) · [The 15 tools](#the-15-tools) · [Arrange Objects](#arrange-objects-in-depth) · [PRO Exporter](#pro-exporter) · [Project structure](#project-structure) · [Troubleshooting](#troubleshooting) · [License](#license)
 
@@ -44,7 +44,15 @@ Cutting Tools PRO adds a complete production workspace to Adobe Illustrator. Fif
 - **Local and private.** Everything runs locally in Illustrator. No files or data are uploaded to any server.
 - **Proven by tests.** 322 automated checks cover geometry, nesting, multi-layer distribution, localization, exports, and host commands.
 
-## What's new in v1.1.0
+## What's new in v1.1.1
+
+- **Client-ready Python setup.** The installer detects Python 3 and installs `opencv-python`, `numpy`, `Pillow`, `svgelements` and `pycryptodome` inside the extension itself when the client does not already have them. The user's global Python environment is not modified.
+- **One-click repair tool.** `setup-python.bat` can install or repair the optional packages at any time without reinstalling the whole extension.
+- **Better diagnostics.** The diagnostics script now checks Python 3 and the optional packages, for a total of 28 checks.
+- **Clearer bilingual error** when OpenCV/NumPy are missing, with the exact next step to run.
+- Internet is needed only when the packages are not already available on the client.
+
+## v1.1.0 — initial public release
 
 - **Apply on layers** in Arrange Objects: the first batch goes on the active layer, and remaining batches are placed on new layers (`Layer 2`, `Layer 3`, …) without creating extra artboards.
 - **Batch, cached PNG silhouette detection**, so the panel stays responsive with large selections.
@@ -66,7 +74,15 @@ The full history lives in [CHANGELOG.md](CHANGELOG.md).
   - Image Silhouettes and automatic PNG silhouette detection;
   - importing and exporting Brother CanvasWorkspace `.cwprj` projects.
 
-  Install the optional dependencies from the project folder with:
+  The Windows installer automatically installs the optional packages **inside the extension** when Python 3 is available. The packages are reused from the client's Python environment when they are already present. This one-time setup requires an internet connection only if packages must be downloaded.
+
+  To repair or repeat that setup at any time, run:
+
+  ```powershell
+  .\setup-python.bat
+  ```
+
+  You can also install the dependencies into the global Python environment manually:
 
   ```powershell
   python -m pip install -r requirements.txt
@@ -85,7 +101,7 @@ Download the installer or the portable ZIP from [GitHub Releases](https://github
 ### Option A — Windows installer (recommended)
 
 1. Close Illustrator.
-2. Download and run [`Install-Cutting-Tools-v1.1.0.exe`](dist/Install-Cutting-Tools-v1.1.0.exe).
+2. Download and run [`Install-Cutting-Tools-v1.1.1.exe`](dist/Install-Cutting-Tools-v1.1.1.exe).
 3. Open Illustrator and go to **Window → Extensions → Cutting Tools PRO**.
 
 > [!NOTE]
@@ -93,7 +109,7 @@ Download the installer or the portable ZIP from [GitHub Releases](https://github
 
 ### Option B — Portable ZIP
 
-1. Download and extract [`Cutting-Tools-PRO-v1.1.0.zip`](dist/Cutting-Tools-PRO-v1.1.0.zip) to a local folder. Do not run `install.bat` from inside the ZIP preview.
+1. Download and extract [`Cutting-Tools-PRO-v1.1.1.zip`](dist/Cutting-Tools-PRO-v1.1.1.zip) to a local folder. Do not run `install.bat` from inside the ZIP preview.
 2. Close Illustrator.
 3. Double-click **`install.bat`**.
 4. Open Illustrator and go to **Window → Extensions → Cutting Tools PRO**.
@@ -106,13 +122,14 @@ Download the installer or the portable ZIP from [GitHub Releases](https://github
 | 1 | Enables `PlayerDebugMode` under `HKCU\Software\Adobe\CSXS.9…12` so unsigned extensions can load. |
 | 2 | Copies the extension to `%APPDATA%\Adobe\CEP\extensions\com.diegotools.herramientascorte`. |
 | 3 | Verifies the panel, the modules, and all 15 tools. |
+| 4 | Installs the optional Python packages inside the extension when Python 3 is available. |
 
 For unattended or custom installs, `install.ps1` accepts `-Destination <path>` to install somewhere other than the default CEP extensions folder, and `-NoDebugMode` to skip changing `PlayerDebugMode` (useful if you already manage unsigned extensions yourself).
 
 Verify the download against [`SHA256SUMS.txt`](dist/SHA256SUMS.txt) if you like:
 
 ```powershell
-Get-FileHash .\Install-Cutting-Tools-v1.1.0.exe -Algorithm SHA256
+Get-FileHash .\Install-Cutting-Tools-v1.1.1.exe -Algorithm SHA256
 ```
 
 > [!TIP]
@@ -295,8 +312,8 @@ Below 720 px wide, the tool list is placed at the top in a scrollable row and th
 cutting-tools-pro/
 ├─ .github/workflows/release.yml   GitHub Actions: builds release assets and publishes a Release
 ├─ dist/                           release assets for GitHub Releases
-│  ├─ Cutting-Tools-PRO-v1.1.0.zip
-│  ├─ Install-Cutting-Tools-v1.1.0.exe
+│  ├─ Cutting-Tools-PRO-v1.1.1.zip
+│  ├─ Install-Cutting-Tools-v1.1.1.exe
 │  └─ SHA256SUMS.txt
 ├─ docs/PUBLISH-TO-GITHUB.md       repository and release publishing guide
 ├─ screenshots/
@@ -333,6 +350,7 @@ cutting-tools-pro/
 │  ├─ icons/                       panel icon
 │  └─ jsx/                         scripts for the 15 tools (UTF-8, no #target)
 ├─ install.bat / install.ps1       portable installer
+├─ setup-python.bat / setup-python.ps1  installs optional Python packages inside the extension
 ├─ uninstall.bat / uninstall.ps1   removes the extension
 ├─ diagnostics.bat / diagnostics.ps1  checks the installation and CEP runtime
 ├─ HOW-TO-INSTALL.txt              quick instructions for the portable package
@@ -385,6 +403,10 @@ The Illustrator selection changed since you brought the pieces in. The panel blo
 
 Reduce the spacing or margin, choose another bed or sheet, or change the mode. Pieces that do not fit are not placed, and the panel tells you how many there were.
 
+**"Missing OpenCV/NumPy" or "No module named 'cv2'"**
+
+The client has Python 3 but the optional packages are missing. Close Illustrator and run `setup-python.bat` from the installer folder. It installs `opencv-python`, `numpy`, `Pillow`, `svgelements` and `pycryptodome` inside the extension; no global Python changes are needed. The current installer also performs this step automatically. If the message says Python 3 was not found, install Python 3 from python.org and run `setup-python.bat` again.
+
 **Logs:** `%TEMP%\CEP12-ILST.log`
 
 ---
@@ -414,6 +436,7 @@ powershell -ExecutionPolicy Bypass -File uninstall.ps1 -CleanDebugMode
 - **Smoothing:** the passes use Chaikin, followed by a circular moving average (window 2^passes + 1) that removes edge "sawtooth" without over-rounding corners. Nodes are then reduced with a 0.1 px tolerance: with **Simplify** at 0.6 px and 4 passes, 59,920 points drop to ~5,300 while looking equally smooth (Apply takes tenths of a second instead of seconds). The host's Bézier finishing is applied only when 2,500 or fewer points remain; polygons with more than 8,191 points are subsampled to Illustrator's limit.
 - **Apply on layers:** **Apply** creates no extra artboards and warns about anything that does not fit. The **Apply on layers** button in Arrange Objects distributes batches across the active artboard, with one layer per batch (the first stays on the active layer). No new artboards are created.
 - **Layer names in the current build:** some layer names created or detected by the extension are fixed literals and keep their names in both UI languages: `IMPRESIÓN` / `DISEÑO` (print), `CORTE` / `TROQUEL` (cut), `PIEZAS` (pieces), `ESCURRIMIENTO n` (ink spread), `Snake_Cut_Contorno`, and `IMAGENES_IMPRESION`. Numbered overflow layers follow the interface language (`Layer 2` or `Capa 2`).
+- **Python dependencies:** when the client does not already have the required packages, the installer downloads them once into `%APPDATA%\Adobe\CEP\extensions\com.diegotools.herramientascorte\python-deps`. They stay inside the extension and are removed with it. An internet connection is required only for that download.
 - **Tests:** 322 automated checks (geometry, shape nesting, multi-layer distribution, English UI details, resizing the bed without moving artboards, copies, holes, cut silhouettes, centering, guides, frames, grid, marks, snake, outline, crop, scale, host commands, ink spread, and separate pieces). Ink spread and separate pieces were additionally verified in Illustrator 2026 (30.3.0) by comparing the cropped masks against the exported cut paths.
 
 ---
@@ -426,4 +449,4 @@ No `LICENSE` file has been added to this repository yet. The source code and ins
 
 ---
 
-<p align="center"><sub>Cutting Tools PRO · v1.1.0 · Built for Adobe Illustrator by Diego Tools</sub></p>
+<p align="center"><sub>Cutting Tools PRO · v1.1.1 · Built for Adobe Illustrator by Diego Tools</sub></p>

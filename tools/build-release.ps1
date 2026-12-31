@@ -30,7 +30,7 @@ if (-not $Version) {
     $Version = [string]$manifest.ExtensionManifest.ExtensionBundleVersion
 }
 if (-not $Version) {
-    throw 'Could not determine the version. Pass -Version 1.1.0.'
+    throw 'Could not determine the version. Pass -Version 1.1.1.'
 }
 
 if (-not (Test-Path -LiteralPath $screenshots)) {
@@ -75,6 +75,7 @@ try {
 
     foreach ($name in @(
         'install.bat', 'install.ps1',
+        'setup-python.bat', 'setup-python.ps1',
         'uninstall.bat', 'uninstall.ps1',
         'diagnostics.bat', 'diagnostics.ps1',
         'README.md', 'CHANGELOG.md', 'HOW-TO-INSTALL.txt', 'requirements.txt'
@@ -107,6 +108,8 @@ try {
         New-Item -ItemType Directory -Force -Path $payloadDir | Out-Null
         Copy-Item -LiteralPath $extension -Destination (Join-Path $payloadDir 'extension') -Recurse -Force
         Copy-Item -LiteralPath (Join-Path $root 'install.ps1') -Destination (Join-Path $payloadDir 'install.ps1') -Force
+        Copy-Item -LiteralPath (Join-Path $root 'setup-python.ps1') -Destination (Join-Path $payloadDir 'setup-python.ps1') -Force
+        Copy-Item -LiteralPath (Join-Path $root 'requirements.txt') -Destination (Join-Path $payloadDir 'requirements.txt') -Force
         $payloadZip = Join-Path $stage 'payload.zip'
         Compress-Archive -Path (Join-Path $payloadDir '*') -DestinationPath $payloadZip -CompressionLevel Optimal
 
@@ -141,6 +144,7 @@ try {
         $entries = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
         $requiredEntries = @(
             'install.bat', 'install.ps1',
+            'setup-python.bat', 'setup-python.ps1',
             'uninstall.bat', 'uninstall.ps1',
             'diagnostics.bat', 'diagnostics.ps1',
             'README.md', 'CHANGELOG.md', 'HOW-TO-INSTALL.txt', 'requirements.txt',

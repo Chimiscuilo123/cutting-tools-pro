@@ -1,4 +1,4 @@
-Cutting Tools PRO v1.1.0
+Cutting Tools PRO v1.1.1
 ========================
 
 QUICK START (PORTABLE ZIP)
@@ -10,7 +10,14 @@ QUICK START (PORTABLE ZIP)
 5. Open Illustrator and go to:
    Window > Extensions > Cutting Tools PRO
 
+The installer also prepares the optional Python packages (OpenCV, NumPy,
+Pillow, svgelements and pycryptodome) inside the extension when Python 3
+is available. No global Python changes are needed. The first setup needs
+internet only if those packages are not already present.
+
 If the panel is not in the menu, run "diagnostics.bat", review its output, and restart Illustrator.
+If silhouettes report "No module named 'cv2'", close Illustrator and run
+"setup-python.bat"; it installs or repairs those packages.
 
 REQUIREMENTS
 ------------

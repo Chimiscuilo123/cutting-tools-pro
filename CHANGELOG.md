@@ -2,6 +2,14 @@
 
 Release history for **Cutting Tools PRO**.
 
+## v1.1.1 — 2026-12-31
+
+- **Client-ready Python setup:** the installer detects Python 3 and installs `opencv-python`, `numpy`, `Pillow`, `svgelements` and `pycryptodome` inside the extension when the client does not already have them. It does not modify the global Python environment.
+- Added `setup-python.bat` / `setup-python.ps1` to install or repair the optional Python packages without reinstalling the extension.
+- Diagnostics now checks Python 3 and the optional packages (28 checks).
+- Clearer bilingual message when OpenCV/NumPy are missing, including the exact repair command.
+- No changes to the 15 Illustrator tools or the existing ES/EN interface.
+
 ## v1.1.0 — 2026-12-29 (first public release)
 
 - **Apply on layers** in Arrange Objects:
