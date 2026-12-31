@@ -1,2 +1,2 @@
-290f3b4c988ddd91dcff48cc3637af5fa1e3f5b960cd4136d5fea24a7ce07c17 *Cutting-Tools-PRO-v1.1.1.zip
-75c26bf1925b77ac03731c251fbcf0032628e516839edfc3f4f85a51bb104f19 *Install-Cutting-Tools-v1.1.1.exe
+b4c4580c2382af538a783021b86c4ce89ef400436805dc075d9b8f01e3142814 *Cutting-Tools-PRO-v1.1.1.zip
+1db91630b279c80033bd31542c77f7db8acc9f4b02623119c43c8da2415ed591 *Install-Cutting-Tools-v1.1.1.exe
